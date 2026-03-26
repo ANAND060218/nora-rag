@@ -1,0 +1,22 @@
+# FastAPI Backend
+fastapi>=0.109.0
+uvicorn>=0.25.0
+python-multipart>=0.0.9
+
+# Document Processing
+pypdf2>=3.0.0
+python-docx>=1.1.0
+pytesseract>=0.3.10
+Pillow>=10.0.0
+
+# Embeddings & Vector DB
+sentence-transformers>=2.5.0
+chromadb>=0.4.22
+
+# Multimodal (CLIP + Whisper)
+transformers>=4.36.0
+openai-whisper>=20231117
+torch>=2.0.0
+
+# Utilities
+pydantic>=2.6.0

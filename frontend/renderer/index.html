@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:8000; img-src 'self' data: file: blob:;">
+    <title>NORA - Offline RAG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Custom Title Bar -->
+    <header class="title-bar" id="titleBar">
+        <div class="title-bar-drag">
+            <div class="app-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="url(#gradient)" stroke-width="2" />
+                    <path d="M12 6v6l4 2" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#6366f1" />
+                            <stop offset="100%" style="stop-color:#8b5cf6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="app-name">NORA</span>
+                <span class="app-subtitle">Offline RAG</span>
+            </div>
+        </div>
+        <div class="window-controls">
+            <button class="window-btn minimize" id="minimizeBtn" title="Minimize">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <path d="M2 6h8" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+            </button>
+            <button class="window-btn maximize" id="maximizeBtn" title="Maximize">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <rect x="2" y="2" width="8" height="8" stroke="currentColor" stroke-width="1.5" fill="none" />
+                </svg>
+            </button>
+            <button class="window-btn close" id="closeBtn" title="Close">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="index">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    <span>Index</span>
+                </button>
+                <button class="nav-item" data-view="search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                    </svg>
+                    <span>Search</span>
+                </button>
+                <button class="nav-item" data-view="files">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Files</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="docCount">0</span>
+                    <span class="stat-label">Documents</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Views Container -->
+        <div class="views-container">
+            <!-- Index View -->
+            <section class="view active" id="indexView">
+                <div class="view-header">
+                    <h1>Document Indexing</h1>
+                    <p>Select a folder to index your documents for semantic search</p>
+                </div>
+
+                <div class="index-card">
+                    <div class="folder-selector" id="folderSelector">
+                        <div class="folder-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </div>
+                        <h3>Select Folder</h3>
+                        <p>Click to browse or drag and drop a folder</p>
+                        <span class="selected-path" id="selectedPath">No folder selected</span>
+                    </div>
+
+                    <button class="btn-primary" id="startIndexBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        Start Indexing
+                    </button>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="progress-section hidden" id="progressSection">
+                    <div class="progress-header">
+                        <h3>Indexing in Progress</h3>
+                        <span class="progress-text" id="progressText">0 / 0 files</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                    <!-- Enhanced Stats Row -->
+                    <div class="progress-stats-row">
+                        <div class="progress-stat">
+                            <span class="stat-number" id="processedCount">0</span>
+                            <span class="stat-desc">Processed</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="stat-number" id="remainingCount">0</span>
+                            <span class="stat-desc">Remaining</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="stat-number" id="embeddedCount">0</span>
+                            <span class="stat-desc">Embedded</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="stat-number" id="timeEstimate">--</span>
+                            <span class="stat-desc">Est. Time</span>
+                        </div>
+                    </div>
+
+                    <!-- Engaging Quote -->
+                    <div class="progress-quote" id="progressQuote">
+                        <span class="quote-icon">💡</span>
+                        <span class="quote-text" id="quoteText">Warming up the neural engines...</span>
+                    </div>
+
+                    <p class="current-file" id="currentFile">Preparing...</p>
+
+                    <!-- Activity Log -->
+                    <div class="activity-log" id="activityLog">
+                        <div class="log-header">
+                            <h4>Activity Log</h4>
+                            <span class="log-count" id="logCount">0 files processed</span>
+                        </div>
+                        <div class="log-entries" id="logEntries"></div>
+                    </div>
+                </div>
+
+                <!-- Status Cards -->
+                <div class="status-grid" id="statusGrid">
+                    <div class="status-card success hidden" id="successCard">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <div>
+                            <h4>Indexing Complete</h4>
+                            <p id="successMessage">All documents indexed successfully</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search View -->
+            <section class="view" id="searchView">
+                <div class="view-header">
+                    <h1>Semantic Search</h1>
+                    <p>Search through your indexed documents</p>
+                </div>
+
+                <div class="search-container">
+                    <!-- Search Controls Row -->
+                    <div class="search-controls">
+                        <!-- Smart Search Toggle -->
+                        <div class="smart-search-toggle">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="smartSearchToggle" checked />
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-text">Smart Search</span>
+                            </label>
+                        </div>
+
+                        <!-- Folder Filter -->
+                        <div class="folder-filter">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <select id="folderFilter" class="folder-select">
+                                <option value="all">All Folders</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="search-input-wrapper">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                        </svg>
+                        <input type="text" class="search-input" id="searchInput"
+                            placeholder="Try: 'show me cat images' or 'audio files about music'...">
+
+                        <!-- Voice Recording Button -->
+                        <button class="search-action-btn" id="voiceBtn" title="Voice Search">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                <line x1="12" y1="19" x2="12" y2="23" />
+                                <line x1="8" y1="23" x2="16" y2="23" />
+                            </svg>
+                        </button>
+
+                        <!-- Image Upload Button -->
+                        <button class="search-action-btn" id="imageUploadBtn" title="Search by Image">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                        </button>
+                        <input type="file" id="imageFileInput" accept="image/*" style="display: none;" />
+
+                        <button class="search-btn" id="searchBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="12 5 19 12 12 19" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Attachment Preview -->
+                    <div class="attachment-preview hidden" id="attachmentPreview">
+                        <img id="previewImage" src="" alt="Preview" />
+                        <div class="attachment-info">
+                            <span id="attachmentName">image.jpg</span>
+                            <button class="attachment-remove" id="removeAttachment">×</button>
+                        </div>
+                    </div>
+
+                    <!-- Recording Indicator -->
+                    <div class="recording-indicator hidden" id="recordingIndicator">
+                        <div class="recording-pulse"></div>
+                        <span>Recording... Click to stop</span>
+                    </div>
+
+                    <!-- Detected Filter Info -->
+                    <div class="filter-info hidden" id="filterInfo">
+                        <span>Searching for: <strong id="filterType">images</strong></span>
+                    </div>
+                </div>
+
+                <div class="results-container" id="resultsContainer">
+                    <div class="empty-state" id="emptyState">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                        </svg>
+                        <h3>Ready to Search</h3>
+                        <p>Enter a query above to search your indexed documents</p>
+                    </div>
+
+                    <div class="results-list hidden" id="resultsList"></div>
+
+                    <div class="loading-state hidden" id="loadingState">
+                        <div class="spinner"></div>
+                        <p>Searching...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Files View -->
+            <section class="view" id="filesView">
+                <div class="view-header">
+                    <h1>Indexed Files</h1>
+                    <p>View and manage your indexed documents</p>
+                </div>
+
+                <!-- Change Detection Banner -->
+                <div class="change-banner hidden" id="changeBanner">
+                    <div class="change-banner-content">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span id="changeMessage">Changes detected in indexed folders</span>
+                    </div>
+                    <button class="btn-secondary" id="updateChangesBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 2v6h-6" />
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                            <path d="M3 22v-6h6" />
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                        </svg>
+                        Update
+                    </button>
+                </div>
+
+                <!-- Files Actions Bar -->
+                <div class="files-actions" id="filesActions">
+                    <div class="files-select-all">
+                        <input type="checkbox" id="selectAllFiles" />
+                        <label for="selectAllFiles">Select All</label>
+                    </div>
+                    <div class="files-buttons">
+                        <button class="btn-secondary" id="refreshTreeBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 2v6h-6" />
+                                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                            </svg>
+                            Refresh
+                        </button>
+                        <button class="btn-primary" id="updateSelectedBtn" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 2v6h-6" />
+                                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                                <path d="M3 22v-6h6" />
+                                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                            </svg>
+                            Update Selected
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Tree Container -->
+                <div class="file-tree-container" id="fileTreeContainer">
+                    <div class="file-tree-empty hidden" id="fileTreeEmpty">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <h3>No Files Indexed</h3>
+                        <p>Index a folder to see your documents here</p>
+                    </div>
+                    <div class="file-tree" id="fileTree"></div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view" id="settingsView">
+                <div class="view-header">
+                    <h1>Settings</h1>
+                    <p>Manage your indexed content and storage</p>
+                </div>
+
+                <!-- Storage Overview -->
+                <div class="storage-overview">
+                    <div class="storage-header">
+                        <h2>Storage Overview</h2>
+                        <span class="total-storage" id="totalStorage">0 B</span>
+                    </div>
+                    <div class="storage-cards" id="storageCards">
+                        <!-- Type cards will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- File Management -->
+                <div class="file-management">
+                    <div class="file-management-header">
+                        <div>
+                            <h2>Indexed Files</h2>
+                            <span class="file-count" id="settingsFileCount">0 files</span>
+                        </div>
+                        <div class="file-management-actions">
+                            <button class="btn-secondary" id="refreshFilesBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 2v6h-6" />
+                                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                                </svg>
+                                Refresh
+                            </button>
+                            <button class="btn-danger" id="clearDbBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path
+                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Files -->
+                    <div class="file-search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                        </svg>
+                        <input type="text" id="fileSearchInput" placeholder="Search files by name or type..." />
+                        <button class="file-search-clear hidden" id="fileSearchClear">×</button>
+                    </div>
+
+                    <div class="file-list-container" id="fileListContainer">
+                        <div class="file-list-empty hidden" id="fileListEmpty">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <p>No files indexed yet</p>
+                        </div>
+                        <div class="file-list" id="fileList"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

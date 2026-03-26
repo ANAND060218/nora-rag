@@ -1,0 +1,23 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.venv/
+env/
+
+# Electron / Build
+dist/
+build/
+out/
+release/
+
+# OS
+.DS_Store
+Thumbs.db
